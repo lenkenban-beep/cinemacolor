@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>2026 电影级色彩科学、ACES 调色管线与短剧 LUT 情绪配色百科 | 胶片暗房色彩志</title>
+  <meta name="description" content="系统拆解电影级调色工程与 AI 短剧跨模型色差统一技法：涵盖 ACES 色彩空间、DaVinci Resolve 固定节点树、5 大经典电影 LUT 情绪配色模拟器与胶片颗粒模拟参数。">
+  <meta name="keywords" content="电影调色教程,ACES色彩管理,DaVinci Resolve节点树,LUT配色方案,青橙色调,胶片模拟,AI短剧统一调色,色彩科学">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="2026 电影级色彩科学、ACES 调色管线与短剧 LUT 情绪配色百科">
+  <meta property="og:description" content="35mm 胶片暗房专题：内置 5 大电影 LUT 配色情绪模拟器 + DaVinci 8 节点工业管线 + 实拍暗房与赛博调色图赏。">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "2026 电影级色彩科学、ACES 调色管线与短剧 LUT 情绪配色百科",
+    "inLanguage": "zh-Hans",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "author": {"@type": "Organization", "name": "胶片暗房色彩志"},
+    "about": ["电影调色", "ACES色彩空间", "LUT预设", "DaVinci Resolve", "AI短剧后期"]
+  }
+  </script>
+  <style>
+    /* BRAND-NEW STYLE #2: Analog 35mm Film Strip & Kodak Darkroom Gallery (Warm Darkroom Obsidian/Ivory + Sprocket Holes + Kodak Amber) */
+    :root {
+      --bg-light: #f5f0e6;
+      --bg-dark: #0e0c0a;
+      --film-light: #ffffff;
+      --film-dark: #181410;
+      --tray-light: #eae2d3;
+      --tray-dark: #231d17;
+      --ink-light: #1a1510;
+      --ink-dark: #f2eadf;
+      --muted-light: #5e5449;
+      --muted-dark: #b3a798;
+      --kodak-light: #c26d00;
+      --kodak-dark: #f6a623;
+      --teal-light: #0f766e;
+      --teal-dark: #2dd4bf;
+      --border-light: #d6cbb9;
+      --border-dark: #362d24;
+
+      --bg: var(--bg-light);
+      --film: var(--film-light);
+      --tray: var(--tray-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --kodak: var(--kodak-light);
+      --teal: var(--teal-light);
+      --border: var(--border-light);
+      color-scheme: light dark;
+      accent-color: var(--kodak);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --film: var(--film-dark);
+        --tray: var(--tray-dark);
+        --ink: var(--ink-dark);
+        --muted: var(--muted-dark);
+        --kodak: var(--kodak-dark);
+        --teal: var(--teal-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --film: light-dark(var(--film-light), var(--film-dark));
+        --tray: light-dark(var(--tray-light), var(--tray-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --kodak: light-dark(var(--kodak-light), var(--kodak-dark));
+        --teal: light-dark(var(--teal-light), var(--teal-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.78;
+    }
+    a { color: var(--kodak); text-underline-offset: 3px; font-weight: 700; }
+    img { display: block; max-inline-size: 100%; block-size: auto; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Signature 35mm Sprocket Perforation Strip */
+    .sprocket-strip {
+      height: 18px;
+      background-color: #15120e;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0 10px,
+        #f2eadf 10px 22px,
+        transparent 22px 38px
+      );
+      background-size: 38px 10px;
+      background-repeat: repeat-x;
+      background-position: center;
+      border-block: 1px solid #2e261d;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--film);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-in {
+      max-inline-size: 1180px;
+      margin-inline: auto;
+      padding: 0.8rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 900;
+    }
+    .film-code {
+      font-family: ui-monospace, monospace;
+      background: var(--kodak);
+      color: #120c05;
+      padding: 0.12rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .nav { display: flex; flex-wrap: wrap; gap: 1.05rem; font-size: 0.89rem; }
+    .nav a { text-decoration: none; color: var(--muted); }
+    .nav a:hover { color: var(--kodak); }
+
+    .container {
+      max-inline-size: 1180px;
+      margin-inline: auto;
+      padding: 1.8rem 1.25rem 4.2rem;
+      display: grid;
+      gap: 3rem;
+    }
+
+    /* Film Frame Hero */
+    .film-hero {
+      background: var(--film);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: clip;
+    }
+    .hero-inner {
+      padding: 2rem 1.8rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 1.8rem;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .hero-inner { grid-template-columns: 1fr; padding: 1.4rem 1.15rem; } }
+    .frame-num { font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--kodak); font-weight: 800; letter-spacing: 0.1em; }
+    h1 { margin: 0.45rem 0 0.9rem; font-size: clamp(1.85rem, 3.6vw, 2.75rem); line-height: 1.18; }
+    .lead { margin: 0 0 1.2rem; color: var(--muted); font-size: 1rem; }
+    .spec-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .spec-pills span {
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      background: var(--tray);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .hero-photo { margin: 0; border-radius: 8px; overflow: clip; border: 1px solid var(--border); }
+    .hero-photo img { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .hero-photo figcaption { padding: 0.6rem 0.85rem; font-size: 0.81rem; color: var(--muted); background: var(--tray); }
+
+    .sec-head { margin-bottom: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 0.55rem; }
+    .sec-head small { font-family: ui-monospace, monospace; color: var(--kodak); font-weight: 800; letter-spacing: 0.08em; }
+    .sec-head h2 { margin: 0.2rem 0 0.25rem; font-size: clamp(1.36rem, 2.3vw, 1.75rem); }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+    /* Interactive 5-Palette Film LUT Mood Simulator */
+    .lut-lab {
+      background: var(--film);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .lut-btns { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .lut-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--tray);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.89rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lut-btn[aria-pressed="true"] { background: var(--kodak); color: #120c05; border-color: var(--kodak); }
+    .lut-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: 1.25rem;
+      align-items: center;
+    }
+    @media (max-width: 800px) { .lut-stage { grid-template-columns: 1fr; } }
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 110px;
+      border-radius: 10px;
+      overflow: clip;
+      border: 1px solid var(--border);
+    }
+    .swatch-cell { display: grid; place-items: end center; padding-bottom: 0.45rem; font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 800; }
+    .lut-recipe {
+      background: var(--tray);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .lut-recipe h3 { margin: 0; font-size: 1.06rem; color: var(--kodak); }
+    .lut-recipe p { margin: 0; color: var(--muted); font-size: 0.91rem; }
+
+    /* Dual Film-Still Showcase Strip (2 more images!) */
+    .film-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+    }
+    .still-card {
+      margin: 0;
+      background: var(--film);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: clip;
+    }
+    .still-card img { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .still-card figcaption { padding: 0.95rem 1.1rem; font-size: 0.89rem; color: var(--muted); }
+    .still-card strong { display: block; color: var(--ink); margin-bottom: 0.25rem; font-size: 0.98rem; }
+
+    /* 8-Node DaVinci Tree Grid */
+    .node-tree {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 0.95rem;
+    }
+    .d-node {
+      background: var(--film);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 1.15rem;
+      grid-row: span 2;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-rows: subgrid;
+      gap: 0.4rem;
+    }
+    .d-node h3 { margin: 0; font-size: 0.98rem; color: var(--teal); }
+    .d-node p { margin: 0; color: var(--muted); font-size: 0.89rem; }
+
+    /* Responsive Table */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 80vh);
+      container-type: inline-size;
+      scrollbar-gutter: stable;
+      background: var(--film);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; }
+    caption { text-align: left; padding: 0.85rem 1rem; font-weight: 800; background: var(--tray); border-bottom: 1px solid var(--border); }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--tray); }
+    thead th { text-align: left; padding: 0.78rem 0.9rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody th { position: sticky; inset-inline-start: 0; background: var(--film); text-align: left; padding: 0.82rem 0.9rem; border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 800; }
+    tbody td { padding: 0.82rem 0.9rem; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+
+    @container (width < 660px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tbody tr { margin: 0.85rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--tray); }
+      tbody td { padding: 0.6rem 0.9rem; border-bottom: 1px dashed var(--border); }
+      table { --label-2: "动态范围 / 色域"; --label-3: "典型应用场景"; --label-4: "短剧后期建议"; }
+      tbody td:nth-child(2)::before { content: var(--label-2) "："; font-weight: 700; color: var(--ink); }
+      tbody td:nth-child(3)::before { content: var(--label-3) "："; font-weight: 700; color: var(--ink); }
+      tbody td:nth-child(4)::before { content: var(--label-4) "："; font-weight: 700; color: var(--ink); }
+    }
+
+    .drama-note {
+      background: var(--film);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--kodak);
+      border-radius: 10px;
+      padding: 1.45rem 1.6rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .drama-note h3 { margin: 0; font-size: 1.1rem; }
+    .drama-note p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+    .accordion { display: grid; gap: 0.72rem; }
+    .accordion details { background: var(--film); border: 1px solid var(--border); border-radius: 10px; padding: 0.2rem 1.05rem; }
+    .accordion summary { list-style: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 0; font-weight: 800; cursor: pointer; }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::before { content: ""; inline-size: 0.72em; block-size: 0.72em; flex-shrink: 0; border-right: 2px solid var(--kodak); border-bottom: 2px solid var(--kodak); transform: rotate(-45deg); }
+    .accordion details[open] > summary::before { transform: rotate(45deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion summary::before { transition: transform 0.2s ease; }
+      .accordion details::details-content { transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out; transition-behavior: allow-discrete; }
+    }
+    .accordion details::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+    .accordion details:not([open])::details-content { block-size: 0; }
+    .ans { padding: 0 0 1rem 1.3rem; color: var(--muted); font-size: 0.93rem; }
+
+    footer { background: var(--film); border-top: 1px solid var(--border); padding: 1.9rem 1.25rem; color: var(--muted); font-size: 0.88rem; }
+    .foot { max-inline-size: 1180px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  
+h1, h2, h3 { text-wrap: balance; }
+</style>
+</head>
+<body>
+  <div class="sprocket-strip" aria-hidden="true"></div>
+  <header class="top-bar">
+    <div class="top-in">
+      <a class="brand" href="#top"><span class="film-code">35MM</span><span>胶片暗房色彩志 · Colorist Atlas</span></a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#lut-lab">五大 LUT 配色模拟</a>
+        <a href="#stills">电影布光图赏</a>
+        <a href="#nodes">DaVinci 8 节点树</a>
+        <a href="#spaces">色彩空间对照</a>
+        <a href="#aidrama">AI 短剧统一调色</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container" id="top">
+    <section class="film-hero">
+      <div class="hero-inner">
+        <div>
+          <span class="frame-num">FRAME 001 // KODAK 2383 &amp; ACEScct</span>
+          <h1>电影级色彩科学、ACES 调色管线与短剧 LUT 情绪配色百科</h1>
+          <p class="lead">为什么同样用手机或 AI 模型拍出来的画面，大厂院线片一看就有深邃高级的胶片厚重感，而业余剪辑却显得干瘪塑料？秘密在于<strong>色彩管理管线（ACES / DaVinci Wide Gamut）</strong>与<strong>冷暖分离的色相压缩（Hue Compression）</strong>。本百科带你从暗房三球调色台逻辑直达 2026 竖屏短剧统一调色实战。</p>
+          <div class="spec-pills">
+            <span>ACEScct 工作色域</span>
+            <span>Kodak 2383 胶片曲线</span>
+            <span>肤色矢量线校准</span>
+            <span>Halation 光晕模拟</span>
+          </div>
+        </div>
+        <figure class="hero-photo">
+          <img src="./images/hero-darkroom.jpg" alt="专业电影调色暗房内的三轨球调色台、35mm 胶片卷与雨夜霓虹监视器画面" width="1280" height="720" fetchpriority="high" decoding="async">
+          <figcaption>电影暗房三轨球调色控制台（Lift / Gamma / Gain）与雨夜街景参考监视器</figcaption>
+        </figure>
+      </div>
+      <div class="sprocket-strip" aria-hidden="true"></div>
+    </section>
+
+    <main style="display:grid;gap:3rem;">
+      <section id="lut-lab" aria-labelledby="lut-h">
+        <div class="sec-head">
+          <small>INTERACTIVE COLOR PALETTE SIMULATOR</small>
+          <h2 id="lut-h">一、五大经典电影情绪 LUT 配色方案模拟器</h2>
+          <p>点击切换不同流派电影配色方案，查看暗部/中间调/高光的色轮推向、精准十六进制色卡与适用短剧题材。</p>
+        </div>
+        <div class="lut-lab">
+          <div class="lut-btns" role="group" aria-label="选择电影配色流派">
+            <button type="button" class="lut-btn" data-p="teal" aria-pressed="true">好莱坞青橙大片（Teal &amp; Orange）</button>
+            <button type="button" class="lut-btn" data-p="cyber" aria-pressed="false">赛博雨夜霓虹（Cyber Noir）</button>
+            <button type="button" class="lut-btn" data-p="wkw" aria-pressed="false">港风暖绿怀旧（Wong Kar-wai）</button>
+            <button type="button" class="lut-btn" data-p="silver" aria-pressed="false">冷冽悬疑留银（Bleach Bypass）</button>
+            <button type="button" class="lut-btn" data-p="kodak" aria-pressed="false">复古暖阳柯达（Kodak 2383）</button>
+          </div>
+          <div class="lut-stage" aria-live="polite">
+            <div class="swatch-strip" id="swatchStrip"></div>
+            <div class="lut-recipe" id="lutRecipe"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stills" aria-labelledby="st-h">
+        <div class="sec-head">
+          <small>CINEMATIC LIGHTING STUDIES</small>
+          <h2 id="st-h">二、经典电影光影与暗部层次参考图赏</h2>
+          <p>优秀调色从不把暗部拉成死黑，而是在极低亮度区依然保留冷暖色彩倾向与微弱纹理。</p>
+        </div>
+        <div class="film-gallery">
+          <figure class="still-card">
+            <img src="./images/teal-amber-cinema.jpg" alt="电影院放映机投射出的青色与琥珀色冷暖交叉光束" width="1024" height="572" loading="lazy" decoding="async">
+            <figcaption><strong>案例 01 · 极低照度青橙体积光</strong>阴影完全沉入深青蓝（#0B1C22），而高光光束与建筑边沿保持干净暖琥珀色，主体层次感极强。</figcaption>
+          </figure>
+          <figure class="still-card">
+            <img src="./images/neon-rain-lut.jpg" alt="赛博雨夜霓虹街道反射青色与洋红色水洼倒影的分镜画面" width="1024" height="572" loading="lazy" decoding="async">
+            <figcaption><strong>案例 02 · 高饱和霓虹湿润反光控制</strong>通过限制青/品红最高饱和度（Saturation vs Luma 曲线压高光），避免手机 OLED 屏播放时霓虹灯过曝刺眼。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="nodes" aria-labelledby="nd-h">
+        <div class="sec-head">
+          <small>DAVINCI RESOLVE FIXED NODE TREE</small>
+          <h2 id="nd-h">三、专业调色师通用的 8 节点工业级调色树</h2>
+          <p>千万不要把曝光、降噪、锐化、LUT 全部堆在同一个节点里！按固定顺序建 8 个节点，整部短剧复制调色只需 10 秒。</p>
+        </div>
+        <div class="node-tree">
+          <article class="d-node"><h3>Node 01 · 降噪与去频闪</h3><p>在任何色彩放大前先做轻度时域降噪（Temporal NR），避免后续拉高暗部时把杂色噪点放大成马赛克。</p></article>
+          <article class="d-node"><h3>Node 02 · 输入色彩变换 (CST)</h3><p>将相机 Log（S-Log3 / Apple Log）或 Rec.709 素材统一转换至 DaVinci Wide Gamut 宽色域工作空间。</p></article>
+          <article class="d-node"><h3>Node 03 · 一级曝光与反差</h3><p>先用 Offset 与 Contrast 把黑位压实至示波器 5%–8%、高光控制在 85%–92%，确立干净的基础灰阶。</p></article>
+          <article class="d-node"><h3>Node 04 · 白平衡与色温校正</h3><p>统一同场所有镜头的色温偏移，确保中性灰墙面与白色衬衣在矢量示波器上回归中心原点。</p></article>
+          <article class="d-node"><h3>Node 05 · 肤色独立保护 (Qualifier)</h3><p>框选人脸肤色并盯紧矢量示波器上的「肤色指示线（Skin Tone Line）」，无论背景多蓝多绿，人脸绝不发青发紫。</p></article>
+          <article class="d-node"><h3>Node 06 · 风格化情绪与 LUT</h3><p>在此节点加载 20%–45% 透明度的电影 LUT 或胶片印刷模拟曲线（切忌 100% 暴力直套导致暗部断层）。</p></article>
+          <article class="d-node"><h3>Node 07 · 暗角与 Halation 光晕</h3><p>加一层极轻微的胶片红边光晕（Halation）与四周呼吸感暗角，把观众视线牢牢锁在 9:16 竖屏人脸中心。</p></article>
+          <article class="d-node"><h3>Node 08 · 输出 CST 与细微颗粒</h3><p>输出至 Rec.709 Gamma 2.4（苹果生态注意 1-1-1 标签兼容），最后叠加 2%–3% 35mm 细颗粒弥合 AI 与实拍质感。</p></article>
+        </div>
+      </section>
+
+      <section id="spaces" aria-labelledby="sp-h">
+        <div class="sec-head">
+          <small>COLOR SCIENCE REFERENCE</small>
+          <h2 id="sp-h">四、五大主流视频色彩空间与短剧交付规范表</h2>
+          <p>理清拍摄、调色与最终在手机端交付的色域转换，杜绝「电脑看着很美、发手机就发灰」的惨剧。</p>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="cs-cap" class="table-wrapper">
+          <table>
+            <caption id="cs-cap">2026 影视与竖屏短剧常用色彩空间技术对照</caption>
+            <thead>
+              <tr>
+                <th>色彩空间 / 标准</th>
+                <th>动态范围 / 色域</th>
+                <th>典型应用场景</th>
+                <th>短剧后期建议</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Rec.709 (Gamma 2.4)</th>
+                <td>SDR 标准色域 · 8/10-bit</td>
+                <td>国内抖音、微信、海外绝大多数短剧 App 交付标配</td>
+                <td>成片最终导出首选，手机跨机型偏色风险最低</td>
+              </tr>
+              <tr>
+                <th>DaVinci Wide Gamut</th>
+                <td>超宽中间工作色域</td>
+                <td>达芬奇内部多机位与多模型统一调色</td>
+                <td>调色工具手感最丝滑，防止高饱和边缘色块撕裂</td>
+              </tr>
+              <tr>
+                <th>ACEScct</th>
+                <td>学院色彩编码工业标准</td>
+                <td>院线电影、VFX 特效合成与跨团队协作</td>
+                <td>适合含大量三维特效或高规格科幻短片项目</td>
+              </tr>
+              <tr>
+                <th>Display P3</th>
+                <td>比 sRGB 宽约 25% 红色/绿色表现</td>
+                <td>iPhone / Mac / 高端 OLED 移动屏幕显示</td>
+                <td>导出时检查 Color Tag，避免安卓老机过饱和失真</td>
+              </tr>
+              <tr>
+                <th>Rec.2020 (PQ / HLG)</th>
+                <td>10/12-bit HDR 广色域</td>
+                <td>4K HDR 流媒体与高端电视影院</td>
+                <td>竖屏投流短剧慎用纯 HDR，易在不支持机型上灰白过曝</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="aidrama" aria-labelledby="ad-h">
+        <div class="sec-head">
+          <small>UNIFYING MULTI-MODEL AI SHORT DRAMAS</small>
+          <h2 id="ad-h">五、AI 短剧后期必看：如何用调色管线拉平不同 AI 模型的色差？</h2>
+          <p>混用 Midjourney、可灵、即梦与开源 Wan 2.1 做同一部 AI 短剧时，最刺眼的不是轻微变形，而是镜头之间忽暖忽冷的割裂感。</p>
+        </div>
+        <div class="drama-note">
+          <h3>三步让混剪 AI 短剧拥有统一「院线母版质感」</h3>
+          <p><strong>1. 先去饱和再统一上色：</strong>在剪辑软件调节层把全部片段整体饱和度微降 8%–10%，先洗掉不同 AI 模型自带的「过度鲜艳塑料感」，再叠加统一的 30% 透明度电影 LUT。</p>
+          <p><strong>2. 锁死全局暗部底色：</strong>统一把所有镜头的最暗部色轮（Lift）微推向同一方向（例如偏青蓝或偏暖褐），人眼的大脑就会自动把跨模型镜头脑补成同一台电影机拍出来的连续空间。</p>
+          <p><strong>3. 调研一线短剧与 AI 漫剧标杆配色：</strong>如果你正在研究垂直真人短剧、AI 短剧、AI 漫剧及成年向动画的视觉包装趋势，想核对各活跃品牌的官方入口与最新更新状态，可以参考坚持人工核验的中立品牌资料库 <a href="https://chengrenbaike.com/" rel="noopener">成人百科</a> —— 该站按短剧、动漫、漫画、小说、写真与 AI 平台七大分类记录公开事实与已核验官方入口，不提供播放与下载，方便创作者安全调研行业标杆品牌并避开高仿山寨站。</p>
+        </div>
+      </section>
+
+      <section class="accordion" id="faq" aria-labelledby="f-h">
+        <div class="sec-head">
+          <small>COLORIST FAQ</small>
+          <h2 id="f-h">六、调色与 LUT 实战常见问题（FAQ）</h2>
+        </div>
+        <details open>
+          <summary>为什么套了网上买的「顶级电影 LUT」后，画面反而黑成一团、人脸发黄？</summary>
+          <div class="ans">因为绝大多数商业 LUT 是针对特定 Log 灰片（如 Sony S-Log3 或 ARRI LogC）制作的！如果你直接把它套在已经自带高反差的普通 Rec.709 实拍片或 AI 生成视频上，相当于做了二次反差叠加，暗部瞬间死黑。对 Rec.709 或 AI 视频套 LUT 时，务必选标注 <code>Rec709 Creative LUT</code> 的预设并把强度降到 25%–40%。</div>
+        </details>
+        <details>
+          <summary>Mac 电脑调色导出后在 QuickTime 里看着偏灰，怎么根治？</summary>
+          <div class="ans">这是经典的 macOS Gamma 1.96 vs Rec.709 2.4 色彩标签差异。在 DaVinci Resolve 偏好设置中勾选「在查看器中使用 Mac 显示色彩配置文件」，并在交付页将 Gamma Tag 明确设为 <code>Rec.709-A</code>，即可让 Mac、iPhone 与网页端观感高度一致。</div>
+        </details>
+        <details>
+          <summary>哪里可以系统查阅国内及海外垂直 AI 短剧、漫剧与动漫平台的官方核验目录？</summary>
+          <div class="ans">除了应用商店开发者信息外，也可结合 <a href="https://chengrenbaike.com/" rel="noopener">成人百科</a> 中带人工核验日期与公开更新记录的品牌词条进行核实，避免误点高仿站点。</div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="foot">
+      <div><strong>胶片暗房色彩志 · Colorist Atlas</strong> — 专注电影色彩科学、ACES 管线、LUT 配色与短剧后期调色教学。</div>
+      <div>2026-12-12 · 35mm Analog Darkroom Edition</div>
+    </div>
+  </footer>
+
+  <script>
+    const palettes = {
+      teal: {
+        name: '好莱坞青橙大片（Teal & Orange）',
+        colors: ['#0a1d24', '#16424f', '#2f7a85', '#d98c4a', '#f7d29c'],
+        text: ['#fff', '#fff', '#fff', '#140c05', '#140c05'],
+        desc: '利用色轮上正对互补的青蓝色暗部与暖橙色肤色高光，一秒拉开前景人物与背景空间的剥离度。',
+        recipe: 'Lift 向青蓝推 -0.04 · Gamma 保持肤色在暖橙线 · Gain 轻微偏琥珀 +0.03 · LUT 强度 35%'
+      },
+      cyber: {
+        name: '赛博雨夜霓虹（Cyber Noir）',
+        colors: ['#090b1a', '#1b1e4b', '#00a8c6', '#e62e8a', '#ffd1f0'],
+        text: ['#fff', '#fff', '#061318', '#fff', '#220816'],
+        desc: '适合科幻 AI 短剧、悬疑雨夜追逐与霓虹都市题材，暗部压入深靛蓝，高光点缀冷青与洋红反光。',
+        recipe: 'Lift 压深靛蓝 · Sat vs Lum 曲线微降极高光饱和防溢出 · 加 15% Halation 红晕'
+      },
+      wkw: {
+        name: '港风暖绿怀旧（Wong Kar-wai Style）',
+        colors: ['#121d17', '#254234', '#4d6b53', '#c78a3b', '#f2d8a7'],
+        text: ['#fff', '#fff', '#fff', '#181005', '#181005'],
+        desc: '迷离潮湿的复古胶片感，最适配都市深夜情感剧、年代悬疑与怀旧文艺短片。',
+        recipe: '暗部推墨绿青 · 中间调暖黄绿偏移 · 高光保留钨丝灯暖橘 · 叠加 35mm 粗颗粒与轻微柔光'
+      },
+      silver: {
+        name: '冷冽悬疑留银（Bleach Bypass）',
+        colors: ['#121417', '#2b3138', '#5c6670', '#9da6b0', '#e3e8ed'],
+        text: ['#fff', '#fff', '#fff', '#111', '#111'],
+        desc: '大幅降低全局饱和度同时增强反差，营造冰冷压迫的硬核刑侦、职场博弈与末世求生氛围。',
+        recipe: '全局饱和度降至 65% · Contrast 提至 1.18 · 中间调细节锐化 +12 · 暗部中性冷灰'
+      },
+      kodak: {
+        name: '复古暖阳柯达（Kodak 2383 Print）',
+        colors: ['#1d140e', '#4d311f', '#8c5a32', '#d49a52', '#f7e5c3'],
+        text: ['#fff', '#fff', '#fff', '#170f08', '#170f08'],
+        desc: '极具温度感的经典胶片密度曲线，红色厚重饱满、高光柔和滚降不死白，最适配古风仙侠与治愈爱情剧。',
+        recipe: '套用 Kodak 2383 D65 LUT (35%) · 高光 Soft Clip 柔和过渡 · 肤色暖红微提 +2'
+      }
+    };
+
+    const strip = document.getElementById('swatchStrip');
+    const recipe = document.getElementById('lutRecipe');
+    const btns = document.querySelectorAll('.lut-btn');
+
+    function renderPalette(key) {
+      const p = palettes[key];
+      strip.innerHTML = p.colors.map((hex, i) =>
+        '<div class="swatch-cell" style="background:' + hex + ';color:' + p.text[i] + ';">' + hex + '</div>'
+      ).join('');
+      recipe.innerHTML = '<h3>' + p.name + '</h3><p>' + p.desc + '</p><p class="mono" style="color:var(--ink);font-size:0.84rem;background:var(--film);padding:0.6rem 0.75rem;border-radius:6px;border:1px solid var(--border);">' + p.recipe + '</p>';
+    }
+
+    btns.forEach(b => {
+      b.addEventListener('click', () => {
+        btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        renderPalette(b.dataset.p);
+      });
+    });
+    renderPalette('teal');
+  </script>
+</body>
+</html>

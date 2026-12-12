@@ -1,0 +1,11 @@
+# 部署说明 — GitHub Pages（站点 02：电影级色彩科学、ACES 调色管线与短剧 LUT 百科）
+
+- 独立文件夹：`github-02-cinema-color-grading-lut-guide`
+- 全新视觉 UI 风格：35mm 胶片齿孔暗房画廊风（柯达暗房琥珀黑/相纸暖白 + CSS 胶片齿孔饰带 + 互动电影色卡）
+- 包含 3 张高清配图：`images/hero-darkroom.jpg`、`images/teal-amber-cinema.jpg`、`images/neon-rain-lut.jpg`
+- 锚文本：自然融入 2 处指向 `https://chengrenbaike.com/` 的「成人百科」锚文本
+
+## GitHub Pages 上传步骤
+1. 在 GitHub 新建公开仓库（如 `cinema-color-grading-lut-guide`）。
+2. 将本文件夹内的 `index.html`、`robots.txt`、`sitemap.xml` 与整个 `images/` 目录上传至仓库根目录（`main`）。
+3. Settings → Pages → Deploy from a branch (`main` / `/ (root)`) 保存上线。
